@@ -49,7 +49,7 @@ std::string commonExtension(const std::vector<std::filesystem::path> &paths)
 {
     if (paths.empty() || paths.front().extension().empty())
     {
-        return std::string();
+        return {};
     }
 
     const auto extension = paths.front().extension();
@@ -57,7 +57,7 @@ std::string commonExtension(const std::vector<std::filesystem::path> &paths)
     {
         if (path.extension() != extension)
         {
-            return std::string();
+            return {};
         }
     }
 

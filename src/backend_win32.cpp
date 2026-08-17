@@ -24,7 +24,7 @@ std::wstring toWide(const std::string &s)
 {
     if (s.empty())
     {
-        return std::wstring();
+        return {};
     }
     auto size = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
     std::wstring result(size, L'\0');
