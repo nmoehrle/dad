@@ -43,6 +43,27 @@ std::vector<std::string> commandLineArgs(int argc, char **argv)
 }
 #endif
 
+/* Returns the extension shared by all paths, or an empty string if there
+ * are none, or they don't all share one. */
+std::string commonExtension(const std::vector<std::filesystem::path> &paths)
+{
+    if (paths.empty() || paths.front().extension().empty())
+    {
+        return std::string();
+    }
+
+    const std::filesystem::path extension = paths.front().extension();
+    for (const auto &path : paths)
+    {
+        if (path.extension() != extension)
+        {
+            return std::string();
+        }
+    }
+
+    return extension.string();
+}
+
 /* Reads file paths from argv, or from stdin (one path per line) if no
  * arguments are given, or if the sole argument is "-". Paths are resolved
  * to absolute paths. */
@@ -72,8 +93,11 @@ FileSelection collectFileSelection(int argc, char **argv)
         }
     }
 
+    const std::string extension = commonExtension(paths);
+
     FileSelection selection;
-    selection.label = std::to_string(paths.size()) + " file" + (paths.size() == 1 ? "" : "s");
+    selection.label = std::to_string(paths.size()) + " " + (extension.empty() ? "" : extension + " ") +
+        (paths.size() == 1 ? "file" : "files");
     selection.paths = std::move(paths);
     return selection;
 }
