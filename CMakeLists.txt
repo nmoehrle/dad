@@ -14,6 +14,7 @@ if(WIN32)
     # installed to build this on Windows.
     target_sources(dad PRIVATE src/backend_win32.cpp)
     target_link_libraries(dad PRIVATE ole32 shell32)
+    target_compile_definitions(dad PRIVATE UNICODE _UNICODE)
 
     set_target_properties(dad PROPERTIES WIN32_EXECUTABLE TRUE)
     if(MSVC)
