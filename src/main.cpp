@@ -28,8 +28,8 @@ namespace {
 // argument is the "-" stdin sentinel, which isn't a file path at all.
 std::vector<std::wstring> commandLineArgs(int, char **)
 {
-    int argc = 0;
-    LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    auto argc = 0;
+    auto *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
 
     std::vector<std::wstring> args(argv + 1, argv + argc);
 
@@ -52,7 +52,7 @@ std::string commonExtension(const std::vector<std::filesystem::path> &paths)
         return std::string();
     }
 
-    const std::filesystem::path extension = paths.front().extension();
+    const auto extension = paths.front().extension();
     for (const auto &path : paths)
     {
         if (path.extension() != extension)
@@ -93,7 +93,7 @@ FileSelection collectFileSelection(int argc, char **argv)
         }
     }
 
-    const std::string extension = commonExtension(paths);
+    const auto extension = commonExtension(paths);
 
     FileSelection selection;
     selection.label = std::to_string(paths.size()) + " " + (extension.empty() ? "" : extension + " ") +

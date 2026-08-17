@@ -26,7 +26,7 @@ std::wstring toWide(const std::string &s)
     {
         return std::wstring();
     }
-    int size = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
+    auto size = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
     std::wstring result(size, L'\0');
     MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), result.data(), size);
     return result;
@@ -55,7 +55,7 @@ public:
 
     ULONG __stdcall Release() override
     {
-        LONG remaining = InterlockedDecrement(&refCount);
+        auto remaining = InterlockedDecrement(&refCount);
         if (remaining == 0)
         {
             delete this;
@@ -92,7 +92,7 @@ public:
         format = { CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
 
         std::vector<std::wstring> widePaths;
-        size_t bufSize = sizeof(DROPFILES) + 2 * sizeof(wchar_t);
+        auto bufSize = sizeof(DROPFILES) + 2 * sizeof(wchar_t);
         for (const auto &path : paths)
         {
             widePaths.push_back(path.wstring());
@@ -152,7 +152,7 @@ public:
 
     ULONG __stdcall Release() override
     {
-        LONG remaining = InterlockedDecrement(&refCount);
+        auto remaining = InterlockedDecrement(&refCount);
         if (remaining == 0)
         {
             delete this;
@@ -231,11 +231,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     case WM_PAINT:
     {
         PAINTSTRUCT ps;
-        HDC hdc = BeginPaint(hwnd, &ps);
+        auto *hdc = BeginPaint(hwnd, &ps);
         RECT rect;
         GetClientRect(hwnd, &rect);
         SetBkMode(hdc, TRANSPARENT);
-        const std::wstring label = toWide(state->selection->label);
+        const auto label = toWide(state->selection->label);
         DrawTextW(hdc, label.c_str(), -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         EndPaint(hwnd, &ps);
         return 0;
@@ -267,7 +267,7 @@ int runBackend(int, char **, const FileSelection &selection)
 
     OleInitialize(nullptr);
 
-    HINSTANCE hInstance = GetModuleHandleW(nullptr);
+    auto *hInstance = GetModuleHandleW(nullptr);
 
     WNDCLASSW wc{};
     wc.lpfnWndProc = WndProc;
@@ -277,8 +277,8 @@ int runBackend(int, char **, const FileSelection &selection)
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     RegisterClassW(&wc);
 
-    const std::wstring label = toWide(selection.label);
-    HWND hwnd = CreateWindowExW(0, L"DadWindow", label.c_str(), WS_OVERLAPPEDWINDOW,
+    const auto label = toWide(selection.label);
+    auto *hwnd = CreateWindowExW(0, L"DadWindow", label.c_str(), WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 160, 80, nullptr, nullptr, hInstance, &state);
 
     if (!hwnd)
