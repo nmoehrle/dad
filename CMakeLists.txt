@@ -1,20 +1,38 @@
-cmake_minimum_required(VERSION 3.9.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
 project(dad CXX)
 
-set(CMAKE_INCLUDE_CURRENT_DIR ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTORCC ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt5 REQUIRED Core Gui Widgets)
+add_executable(dad src/main.cpp)
+target_include_directories(dad PRIVATE src)
 
-set(CMAKE_CXX_STANDARD 14)
+if(WIN32)
+    # Native Win32/COM drag source: no external dependencies beyond the
+    # system-provided ole32/shell32 libraries, so nothing needs to be
+    # installed to build this on Windows.
+    target_sources(dad PRIVATE src/backend_win32.cpp)
+    target_link_libraries(dad PRIVATE ole32 shell32)
+    target_compile_definitions(dad PRIVATE UNICODE _UNICODE)
 
-add_executable(dad dad.cpp)
-target_link_libraries(dad
-    PRIVATE
-        Qt5::Core
-        Qt5::Gui
-        Qt5::Widgets
-)
+    set_target_properties(dad PROPERTIES WIN32_EXECUTABLE TRUE)
+    if(MSVC)
+        # Suppress the console window while still entering via main().
+        target_link_options(dad PRIVATE /ENTRY:mainCRTStartup)
+    endif()
+else()
+    # Qt-based drag source, covering Linux (X11/Wayland) and macOS.
+    set(CMAKE_INCLUDE_CURRENT_DIR ON)
+    set(CMAKE_AUTOMOC ON)
+
+    find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+
+    target_sources(dad PRIVATE src/backend_qt.cpp)
+    target_link_libraries(dad
+        PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Widgets
+    )
+endif()
